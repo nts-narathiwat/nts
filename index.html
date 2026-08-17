@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>โรงเรียนนราธิวาส — ยินดีต้อนรับ</title>
+  <meta name="description" content="หน้าแรกของโรงเรียนนราธิวาส อ.เมืองนราธิวาส จ.นราธิวาส">
+  <style>
+    :root{
+      --green:#2e7d32;
+      --yellow:#f9a825;
+      --bg-gradient: linear-gradient(135deg,var(--green) 0%, #6fbf73 50%, var(--yellow) 100%);
+      --text: #07321a;
+      --card-bg: rgba(255,255,255,0.92);
+      --accent:#184d26;
+      --max-width:900px;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", "Helvetica Neue", Arial; color:var(--text);}
+    body{
+      background:var(--bg-gradient);
+      display:flex;align-items:center;justify-content:center;padding:48px 16px;
+    }
+    .container{
+      width:100%;max-width:var(--max-width);background:var(--card-bg);border-radius:12px;box-shadow:0 8px 30px rgba(5,20,10,0.18);padding:36px;
+    }
+    header{display:flex;align-items:center;gap:16px}
+    .logo{
+      width:72px;height:72px;border-radius:8px;background:linear-gradient(180deg,var(--green),var(--yellow));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,0.12);
+    }
+    h1{margin:0;font-size:28px;color:var(--accent)}
+    p.lead{margin:12px 0 24px;color:#163c24;font-size:18px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:10px;text-decoration:none;color:white;font-weight:600;background:var(--green);box-shadow:0 6px 16px rgba(46,125,50,0.18);transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(46,125,50,0.22)}
+    .btn.secondary{background:var(--yellow);color:#153214;box-shadow:0 6px 16px rgba(249,168,37,0.18)}
+    footer{margin-top:22px;font-size:13px;color:#2b5138}
+    @media (max-width:540px){h1{font-size:22px}.lead{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <div class="logo" aria-hidden="true">นว</div>
+      <div>
+        <h1>โรงเรียนนราธิวาส — อ.เมืองนราธิวาส จ.นราธิวาส</h1>
+        <div style="color:#2f6f3b;font-size:14px;margin-top:4px">ยินดีต้อนรับ</div>
+      </div>
+    </header>
+
+    <section style="margin-top:18px">
+      <p class="lead">ยินดีต้อนรับสู่เว็บไซต์ทางการของโรงเรียนนราธิวาส เราหวังว่าจะเป็นแหล่งข้อมูลที่เป็นประโยชน์สำหรับนักเรียน ผู้ปกครอง และชุมชน</p>
+
+      <div class="actions">
+        <!-- UPDATE_LINK: เปลี่ยน href ด้านล่างเป็น URL ที่แท้จริงของระบบนิเทศออนไลน์ -->
+        <a class="btn" href="https://example.com/online-supervision" id="online-supervision-link">เข้าสู่ระบบนิเทศออนไลน์</a>
+
+        <a class="btn secondary" href="#about">ข้อมูลเกี่ยวกับโรงเรียน</a>
+      </div>
+
+      <footer>
+        <div>ที่อยู่: อ.เมืองนราธิวาส จ.นราธิวาส</div>
+        <div style="margin-top:6px">ติดต่อ: <a href="mailto:info@example.com">info@example.com</a></div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
