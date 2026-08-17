@@ -3,125 +3,124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>รายงานผลการทดสอบทางการศึกษา11111</title>
+  <title>รายงานผลการทดสอบทางการศึกษา</title>
+  <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts Prompt -->
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN สำหรับวาดกราฟ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
   <style>
     body { font-family: 'Prompt', sans-serif; background-color: #f8f9fa; }
     .badge-positive { background-color: #198754; }
     .badge-negative { background-color: #dc3545; }
     .badge-warning  { background-color: #ffc107; color: #000; }
+    .chart-container { position: relative; height: 400px; width: 100%; }
   </style>
 </head>
 <body>
 
   <div class="container my-5">
+    <!-- ส่วนหัวข้อมูลโรงเรียน -->
     <div class="card shadow-sm mb-4">
       <div class="card-body">
         <h3 class="card-title text-primary fw-bold mb-3" id="school-name">กำลังโหลดข้อมูล...</h3>
         <div class="row text-muted fs-6">
-          <div class="col-md-3"><strong>รหัสโรงเรียน44444:</strong> <span id="school-id">-</span></div>
+          <div class="col-md-3"><strong>รหัสโรงเรียน:</strong> <span id="school-id">-</span></div>
           <div class="col-md-3"><strong>ระดับชั้น:</strong> <span id="school-grade">-</span></div>
           <div class="col-md-3"><strong>ปีการศึกษา:</strong> <span id="school-year">-</span></div>
         </div>
       </div>
     </div>
 
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h5 class="card-title mb-3">สรุปคะแนนแยกตามสาระการเรียนรู้</h5>
-        
-        <div id="loading" class="text-center my-4">
-          <div class="spinner-border text-primary" role="status"></div>
-          <p class="mt-2 text-muted">กำลังดึงข้อมูล...</p>
+    <!-- ข้อความระหว่างรอโหลด -->
+    <div id="loading" class="text-center my-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-2 text-muted">กำลังดึงข้อมูลและสร้างกราฟ...</p>
+    </div>
+
+    <!-- ข้อความแจ้ง Error -->
+    <div id="error-message" class="alert alert-danger d-none" role="alert"></div>
+
+    <div id="main-content" class="d-none">
+      <!-- การ์ดแสดงกราฟแท่ง -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-3">📊 กราฟเปรียบเทียบคะแนนเฉลี่ย (โรงเรียน vs ประเทศ)</h5>
+          <div class="chart-container">
+            <canvas id="scoreChart"></canvas>
+          </div>
         </div>
+      </div>
 
-        <div id="error-message" class="alert alert-danger d-none" role="alert"></div>
-
-        <div class="table-responsive d-none" id="data-container">
-          <table class="table table-hover table-bordered align-middle">
-            <thead class="table-light text-center">
-              <tr>
-                <th>วิชา</th>
-                <th>สาระการเรียนรู้</th>
-                <th>เฉลี่ย รร.</th>
-                <th>เฉลี่ย ประเทศ</th>
-                <th>SD รร.</th>
-                <th>SD ประเทศ</th>
-                <th>ผลต่าง (รร.-ประเทศ)</th>
-                <th>หมายเหตุ</th>
-              </tr>
-            </thead>
-            <tbody id="score-table-body"></tbody>
-          </table>
+      <!-- การ์ดแสดงตารางข้อมูล -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title mb-3">📋 รายละเอียดคะแนนแยกตามสาระการเรียนรู้</h5>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+              <thead class="table-light text-center">
+                <tr>
+                  <th>วิชา</th>
+                  <th>สาระการเรียนรู้</th>
+                  <th>เฉลี่ย รร.</th>
+                  <th>เฉลี่ย ประเทศ</th>
+                  <th>SD รร.</th>
+                  <th>SD ประเทศ</th>
+                  <th>ผลต่าง (รร.-ประเทศ)</th>
+                  <th>หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody id="score-table-body"></tbody>
+            </table>
+          </div>
         </div>
-
       </div>
     </div>
+
   </div>
 
   <script>
-    // ใส่ Web App URL ที่ได้ลงในนี้ (ต้องลงท้ายด้วย /exec)
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwkA8nxGHqD77KW5XtpALaJH0jY2p5cu069nCcMW408gm-oQFmaylYHO30lN6ZuT_0-1g/exec';
+    // ใส่ Web App URL ที่ได้จาก Google Apps Script (ต้องลงท้ายด้วย /exec)
+    const SCRIPT_URL = 'YOUR_WEB_APP_URL';
+
+    let chartInstance = null; // เก็บ Instance ของกราฟ
 
     async function fetchData() {
       const loadingEl = document.getElementById('loading');
       const errorEl = document.getElementById('error-message');
-      const containerEl = document.getElementById('data-container');
+      const mainContentEl = document.getElementById('main-content');
 
       try {
         const response = await fetch(SCRIPT_URL, { redirect: 'follow' });
-        
-        // ตรวจสอบว่าได้รับการตอบกลับเป็น HTML แทน JSON หรือไม่ (สาเหตุของ Error syntax <)
         const contentType = response.headers.get("content-type");
+
         if (!response.ok || (contentType && contentType.includes("text/html"))) {
           throw new Error("URL ไม่ถูกต้อง หรือยังไม่ได้ตั้งค่าสิทธิ์ Access เป็น 'Anyone'");
         }
 
         const data = await response.json();
 
-        if (data.error) {
-          throw new Error("Apps Script Error: " + data.error);
-        }
+        if (data.error) throw new Error("Apps Script Error: " + data.error);
 
         if (Array.isArray(data) && data.length > 0) {
+          // 1. อัปเดตข้อมูลหัวเว็บ
           const firstRow = data[0];
           document.getElementById('school-name').textContent = firstRow["ชื่อโรงเรียน"] || '-';
           document.getElementById('school-id').textContent = firstRow["รหัสโรงเรียน"] || '-';
           document.getElementById('school-grade').textContent = firstRow["ระดับชั้น"] || '-';
           document.getElementById('school-year').textContent = firstRow["ปีการศึกษา"] || '-';
 
-          const tableBody = document.getElementById('score-table-body');
-          tableBody.innerHTML = '';
+          // 2. สร้างตารางข้อมูล
+          renderTable(data);
 
-          data.forEach(item => {
-            const diff = parseFloat(item["ผลต่าง(โรงเรียน - ประเทศ)"] || 0);
-            
-            let badgeClass = 'bg-secondary';
-            if (diff > 0) badgeClass = 'badge-positive';
-            else if (diff < -5) badgeClass = 'badge-negative';
-            else badgeClass = 'badge-warning';
+          // 3. วาดกราฟแสดงผล
+          renderChart(data);
 
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td><strong>${item["วิชา"] || '-'}</strong></td>
-              <td>${item["สาระการเรียนรู้"] || '-'}</td>
-              <td class="text-center fw-bold">${Number(item["คะแนนเฉลี่ยโรงเรียน"] || 0).toFixed(2)}</td>
-              <td class="text-center">${Number(item["คะแนนเฉลี่ยประเทศ"] || 0).toFixed(2)}</td>
-              <td class="text-center">${Number(item["SD โรงเรียน"] || 0).toFixed(2)}</td>
-              <td class="text-center">${Number(item["SD ประเทศ"] || 0).toFixed(2)}</td>
-              <td class="text-center fw-bold ${diff >= 0 ? 'text-success' : 'text-danger'}">
-                ${diff > 0 ? '+' : ''}${diff.toFixed(2)}
-              </td>
-              <td class="text-center">
-                <span class="badge ${badgeClass}">${item["หมายเหตุ"] || '-'}</span>
-              </td>
-            `;
-            tableBody.appendChild(tr);
-          });
-
+          // แสดงเนื้อหาหลัก
           loadingEl.classList.add('d-none');
-          containerEl.classList.remove('d-none');
+          mainContentEl.classList.remove('d-none');
         } else {
           throw new Error("ไม่พบข้อมูลใน Google Sheet");
         }
@@ -132,6 +131,102 @@
         errorEl.classList.remove('d-none');
         errorEl.innerHTML = `<strong>ดึงข้อมูลไม่สำเร็จ:</strong> ${error.message}`;
       }
+    }
+
+    // ฟังก์ชันวาดตาราง
+    function renderTable(data) {
+      const tableBody = document.getElementById('score-table-body');
+      tableBody.innerHTML = '';
+
+      data.forEach(item => {
+        const diff = parseFloat(item["ผลต่าง(โรงเรียน - ประเทศ)"] || 0);
+        
+        let badgeClass = 'bg-secondary';
+        if (diff > 0) badgeClass = 'badge-positive';
+        else if (diff < -5) badgeClass = 'badge-negative';
+        else badgeClass = 'badge-warning';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item["วิชา"] || '-'}</strong></td>
+          <td>${item["สาระการเรียนรู้"] || '-'}</td>
+          <td class="text-center fw-bold">${Number(item["คะแนนเฉลี่ยโรงเรียน"] || 0).toFixed(2)}</td>
+          <td class="text-center">${Number(item["คะแนนเฉลี่ยประเทศ"] || 0).toFixed(2)}</td>
+          <td class="text-center">${Number(item["SD โรงเรียน"] || 0).toFixed(2)}</td>
+          <td class="text-center">${Number(item["SD ประเทศ"] || 0).toFixed(2)}</td>
+          <td class="text-center fw-bold ${diff >= 0 ? 'text-success' : 'text-danger'}">
+            ${diff > 0 ? '+' : ''}${diff.toFixed(2)}
+          </td>
+          <td class="text-center">
+            <span class="badge ${badgeClass}">${item["หมายเหตุ"] || '-'}</span>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    // ฟังก์ชันวาดกราฟด้วย Chart.js
+    function renderChart(data) {
+      const labels = data.map(item => `${item["วิชา"]}: ${item["สาระการเรียนรู้"]}`);
+      const schoolScores = data.map(item => parseFloat(item["คะแนนเฉลี่ยโรงเรียน"] || 0));
+      const nationalScores = data.map(item => parseFloat(item["คะแนนเฉลี่ยประเทศ"] || 0));
+
+      const ctx = document.getElementById('scoreChart').getContext('2d');
+
+      if (chartInstance) {
+        chartInstance.destroy(); // ลบกราฟเก่าก่อนวาดใหม่
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'คะแนนเฉลี่ยโรงเรียน',
+              data: schoolScores,
+              backgroundColor: 'rgba(13, 110, 253, 0.85)',
+              borderColor: '#0d6efd',
+              borderWidth: 1,
+              borderRadius: 4
+            },
+            {
+              label: 'คะแนนเฉลี่ยประเทศ',
+              data: nationalScores,
+              backgroundColor: 'rgba(108, 117, 125, 0.65)',
+              borderColor: '#6c757d',
+              borderWidth: 1,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            },
+            legend: {
+              position: 'top',
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: { display: true, text: 'คะแนนเฉลี่ย (เต็ม 100)' }
+            },
+            x: {
+              ticks: {
+                maxRotation: 45,
+                minRotation: 0
+              }
+            }
+          }
+        }
+      });
     }
 
     fetchData();
